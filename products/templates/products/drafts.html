@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Draft & Upload</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f6f8; margin: 0; padding: 0; }
+        header { background-color: #4CAF50; color: white; text-align: center; padding: 15px; font-size: 24px; }
+        main { max-width: 1100px; margin: 20px auto; padding: 20px; background-color: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { color: #4CAF50; }
+        .message { padding: 10px; margin-bottom: 15px; border-left: 4px solid #4CAF50; background-color: #e8f5e9; color: #2e7d32; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .pagination { margin-top: 15px; }
+        .pagination a { padding: 6px 12px; margin-right: 5px; border: 1px solid #ccc; text-decoration: none; color: #4CAF50; }
+        .nav-link { display: inline-block; margin-bottom: 10px; color: #4CAF50; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <header>Draft & Upload</header>
+    <main>
+        <a href="{% url 'approved_products' %}" class="nav-link">Go to Approved Products →</a>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <h2>Upload Excel File (.xlsx)</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="excel_file" accept=".xlsx" required>
+            <button type="submit" style="background:#4CAF50; color:white; border:none; padding:8px 16px; cursor:pointer;">Upload</button>
+        </form>
+
+        <hr>
+
+        <h2>Draft Products</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in drafts %}
+                <tr>
+                    <td>{{ product.product_id }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.category }}</td>
+                    <td>{{ product.price }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>
+                        <form action="{% url 'approve_product' product.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" style="background:#2196F3; color:white; border:none; padding:5px 10px; cursor:pointer;">Approve</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;">No drafts found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {% if drafts.has_previous %}<a href="?page={{ drafts.previous_page_number }}">Previous</a>{% endif %}
+            <span>Page {{ drafts.number }} of {{ drafts.paginator.num_pages }}</span>
+            {% if drafts.has_next %}<a href="?page={{ drafts.next_page_number }}">Next</a>{% endif %}
+        </div>
+    </main>
+</body>
+</html>
