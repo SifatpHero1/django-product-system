@@ -19,7 +19,7 @@ def upload_and_drafts(request):
                     'name': row[1],
                     'category': row[2],
                     'price': row[3],
-                    'quantity': row[4],
+                    'quantity': row[3],
                     'status': 'Draft'
                 }
             )
@@ -43,8 +43,8 @@ def approved_products(request):
     query = request.GET.get('q')
     start_date = request.GET.get('start_date')
     end_date = request.GET.get('end_date')
-    per_page = request.GET.get('per_page', 10)
-
+    per_page = request.GET.get('per_page') or 10
+    
     products = Product.objects.filter(status='Approved').order_by('-last_updated')
 
     if query:
